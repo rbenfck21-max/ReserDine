@@ -1,0 +1,160 @@
+@{
+    ViewData["Title"] = "Find a table";
+}
+
+<div class="app-shell">
+    <header class="topbar">
+        <a class="brand" href="#home" aria-label="ReserDine home"><span class="brand-mark">r<span>.</span></span><span>reser<span class="brand-light">dine</span></span></a>
+        <nav class="main-nav" aria-label="Main navigation">
+            <button class="nav-link active" id="restaurants-nav" data-page="home">Restaurants</button>
+            <button class="nav-link" id="reservations-nav" data-page="reservations">My Reservation <span class="nav-count" id="reservation-count">0</span></button>
+            <button class="nav-link hidden" id="staff-nav" data-page="staff">Restaurant admin</button>
+            <button class="nav-link hidden" id="admin-nav" data-page="admin">Manage admins</button>
+            <button class="nav-link hidden" id="admin-reservations-nav" data-page="admin-reservations">Reservations</button>
+        </nav>
+        <button class="account-button" id="account-button"><span class="avatar" id="account-avatar">G</span><span id="account-label">Sign in</span><span class="chevron">⌄</span></button>
+    </header>
+
+    <main>
+        <section class="page" id="page-home">
+            <div class="pos-layout">
+                <section class="catalog-panel" aria-label="Reserve a table">
+                    <div class="panel-heading">
+                        <div><h2>Reserve Now</h2></div>
+                    </div>
+                    <div class="restaurant-grid" id="restaurant-grid"></div>
+                </section>
+                <aside class="reservation-panel" aria-label="Reservation details">
+                    <div class="panel-heading">
+                        <div><span class="section-kicker">CURRENT RESERVATION</span><h2>Book a table</h2></div>
+                        <span class="panel-icon" aria-hidden="true">⌑</span>
+                    </div>
+                    <div class="empty-reservation" id="empty-reservation">
+                        <span class="empty-reservation-icon" aria-hidden="true">⌑</span>
+                        <strong>No restaurant selected</strong>
+                        <p>Select a restaurant from the catalog to start your reservation.</p>
+                    </div>
+                    <form class="booking-card hidden" id="booking-form">
+                        <div class="booking-restaurant" id="booking-restaurant">Choose a restaurant</div>
+                        <div class="field-grid">
+                            <label class="field"><span>DATE</span><input name="date" id="booking-date" type="date" required></label>
+                            <label class="field"><span>TIME</span><select name="time" required><option>6:00 PM</option><option>6:30 PM</option><option selected>7:00 PM</option><option>7:30 PM</option><option>8:00 PM</option><option>8:30 PM</option></select></label>
+                        </div>
+                        <label class="field"><span>PARTY SIZE</span><select name="guests"><option>1 guest</option><option selected>2 guests</option><option>3 guests</option><option>4 guests</option><option>5 guests</option><option>6 guests</option><option>7 guests</option><option>8 guests</option></select></label>
+                        <div class="form-divider"></div>
+                        <div class="booking-contact"><span>BOOKING AS</span><strong id="booking-customer-name"></strong><small id="booking-customer-phone"></small></div>
+                        <label class="field"><span>NOTE <small>OPTIONAL</small></span><textarea name="note" rows="2" placeholder="Special requests or dietary needs"></textarea></label>
+                        <button class="primary-button" type="submit">Request reservation <span>→</span></button>
+                        <p class="fine-print">Your request is pending restaurant confirmation.</p>
+                    </form>
+                </aside>
+            </div>
+        </section>
+
+        <section class="page hidden" id="page-confirmation">
+            <div class="confirmation-wrap simple-confirmation-wrap">
+                <div class="simple-confirmation">
+                    <div class="confirmation-restaurant" id="confirmation-restaurant"></div>
+                    <div class="reference-row">
+                        <div><span>REFERENCE NUMBER</span><strong id="reference-number">RD-0001</strong></div>
+                        <div><span>STATUS</span><strong class="status status-pending">Pending confirmation</strong></div>
+                    </div>
+                    <div class="confirmation-actions">
+                        <button class="primary-button" data-page="reservations">View my reservations <span>→</span></button>
+                        <button class="text-button" id="cancel-current">Cancel reservation</button>
+                    </div>
+                    <div class="confirmation-foot">A heads-up goes a long way. Let the restaurant know if plans change.</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="page hidden" id="page-reservations"><div class="dashboard-heading"><div><span class="section-kicker">YOUR PLANS, ALL IN ONE PLACE</span><h1>My <em>reservations.</em></h1></div><button class="outline-button" data-page="home">＋ Find a table</button></div><div class="reservation-list" id="reservation-list"></div></section>
+
+        <section class="page hidden" id="page-staff">
+            <div class="staff-top">
+                <div><span class="section-kicker">THE HOST STAND</span><h1>Reservations,<br><em>all in one place.</em></h1><p>Upcoming reservations at your restaurant.</p></div>
+                <div class="staff-date"><span id="staff-day">MONDAY</span><strong id="staff-date">14</strong><span id="staff-month">DECEMBER 2026</span></div>
+            </div>
+            <div class="table-availability-card">
+                <div><span class="section-kicker">TABLE AVAILABILITY</span><h2>Manage available tables</h2><p id="staff-availability-current">Loading availability...</p></div>
+                <form id="availability-form" class="table-availability-form">
+                    <label class="field"><span>TABLES AVAILABLE</span><input id="available-tables-input" name="availableTables" type="number" min="0" max="7" step="1" required></label>
+                    <button class="primary-button" id="save-availability-button" type="submit" disabled>Save availability <span>→</span></button>
+                </form>
+            </div>
+            <div class="stats-grid"><div class="stat-card"><span>UPCOMING TABLES</span><strong id="stat-total">03</strong><span class="stat-foot">Reservations on the books</span></div><div class="stat-card"><span>CONFIRMED</span><strong id="stat-confirmed">02</strong><span class="stat-foot"><i class="status-dot green"></i> Ready to welcome</span></div><div class="stat-card"><span>PENDING</span><strong id="stat-pending">01</strong><span class="stat-foot"><i class="status-dot amber"></i> Waiting for your reply</span></div><button class="walkin-card" id="walkin-button"><span class="walkin-plus">＋</span><span><strong>Add a walk-in</strong><small>Phone or door booking</small></span><span class="walkin-arrow">→</span></button></div>
+                    <div class="staff-list-heading"><div><span class="section-kicker">SERVICE OVERVIEW</span><h2>Upcoming reservations</h2></div><div class="staff-filters"><button class="staff-filter active" data-status="All">All <span id="filter-all-count">03</span></button><button class="staff-filter" data-status="Pending">Needs reply <span id="filter-pending-count">01</span></button><button class="staff-filter" data-status="Confirmed">Confirmed <span id="filter-confirmed-count">02</span></button></div></div><div class="staff-table" id="staff-table"></div><div class="staff-footer"><span>✳ A warm welcome makes the evening.</span></div></section>
+
+        <section class="page hidden" id="page-auth">
+            <div class="auth-wrap">
+                <div class="auth-card">
+                    <div class="auth-switch"><button class="auth-tab active" type="button" data-auth-form="login">Sign in</button><button class="auth-tab" type="button" data-auth-form="register">Create account</button></div>
+                    <form id="login-form">
+                        <h2>Welcome back</h2><p>Customers and restaurant admins can sign in here.</p>
+                        <label class="field"><span>USERNAME</span><input name="username" autocomplete="username" placeholder="Your username" required minlength="3" maxlength="30" pattern="[A-Za-z0-9_.\x2d]{3,30}"></label>
+                        <div id="login-error" class="auth-error hidden" role="alert" aria-live="polite"></div>
+                        <label class="field"><span>PASSWORD</span><input name="password" type="password" autocomplete="current-password" required minlength="8"></label>
+                        <button class="primary-button" type="submit">Sign in <span>→</span></button>
+                    </form>
+                    <form id="register-form" class="hidden">
+                        <h2>Create your account</h2><p>Sign up as a diner to reserve a table.</p>
+                        <label class="field"><span>USERNAME</span><input name="username" autocomplete="username" placeholder="Choose a username" required minlength="3" maxlength="30" pattern="[A-Za-z0-9_.\x2d]{3,30}"></label>
+                        <label class="field"><span>MOBILE NUMBER</span><input name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="09XXXXXXXXX" required pattern="[0-9]{11}" minlength="11" maxlength="30"></label>
+                        <label class="field"><span>PASSWORD</span><input name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="128"></label>
+                        <label class="field"><span>CONFIRM PASSWORD</span><input name="confirmPassword" type="password" autocomplete="new-password" required minlength="8" maxlength="128"></label>
+                        <button class="primary-button" type="submit">Create account <span>→</span></button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <section class="page hidden" id="page-account">
+            <div class="dashboard-heading"><div><span class="section-kicker">YOUR RESEDINE PROFILE</span><h1>Your account.</h1></div><button class="outline-button" id="logout-button">Sign out</button></div>
+            <div class="account-card"><span class="avatar large" id="profile-avatar">G</span><div><span class="section-kicker">SIGNED IN AS</span><h2 id="profile-name"></h2><p id="profile-username"></p><p id="profile-role"></p><button class="primary-button" id="account-reservations-button" data-page="reservations">My reservations <span>→</span></button></div></div>
+        </section>
+
+        <section class="page hidden" id="page-admin">
+            <div class="dashboard-heading"><div><span class="section-kicker">SUPER ADMIN</span><h1>Restaurant admins.</h1><p>Create one admin account for each restaurant.</p><p>Resetting restores 7 available tables per restaurant; existing reservations remain unchanged.</p></div><button class="outline-button" id="reset-all-availability" type="button">Reset all tables</button></div>
+            <div class="admin-layout">
+                <div class="admin-forms" id="admin-forms">
+                    <form class="booking-card admin-form" id="admin-form">
+                        <h2>Create a new admin account</h2>
+                        <label class="field"><span>RESTAURANT</span><select name="restaurantId" id="admin-restaurant" required></select></label>
+                        <label class="field"><span>ADMIN NAME</span><input name="name" required maxlength="100"></label>
+                        <label class="field"><span>USERNAME</span><input name="username" required minlength="3" maxlength="30" pattern="[A-Za-z0-9_.\x2d]{3,30}"></label>
+                        <label class="field"><span>MOBILE NUMBER</span><input name="phone" type="tel" required pattern="[0-9+\x28\x29 \x2d]{7,18}" maxlength="25"></label>
+                        <label class="field"><span>TEMPORARY PASSWORD</span><input name="password" type="password" required minlength="8" maxlength="128"></label>
+                        <button class="primary-button" type="submit">Create admin account <span>→</span></button>
+                    </form>
+                    <form class="booking-card admin-form" id="assign-admin-form">
+                        <h2>Make an existing account an admin</h2>
+                        <p class="admin-form-note">The account keeps its username and password.</p>
+                        <label class="field"><span>RESTAURANT</span><select name="restaurantId" id="assign-admin-restaurant" required></select></label>
+                        <label class="field"><span>CUSTOMER ACCOUNT</span><select name="customerId" id="assign-admin-customer" required></select></label>
+                        <p class="admin-form-note hidden" id="assign-admin-note">Create a customer account first, then assign it here.</p>
+                        <button class="primary-button" id="assign-admin-submit" type="submit">Assign existing account <span>→</span></button>
+                    </form>
+                </div>
+                <div class="admin-list-wrap"><span class="section-kicker">ACCESS BY RESTAURANT</span><div class="admin-list" id="admin-list"></div></div>
+            </div>
+        </section>
+
+        <section class="page hidden" id="page-admin-reservations">
+            <div class="dashboard-heading">
+                <div><span class="section-kicker">USER BOOKINGS</span><h1>Reservations.</h1><p>Review user requests and confirm or cancel reservations.</p></div>
+            </div>
+            <section class="admin-reservations-wrap">
+                <div class="admin-reservations-heading">
+                    <div><span class="section-kicker">UPCOMING</span><h2>User reservations</h2></div>
+                    <span id="admin-reservation-count">Loading...</span>
+                </div>
+                <div class="reservation-list" id="admin-reservations"></div>
+            </section>
+        </section>
+    </main>
+    <footer class="site-footer"><a class="brand footer-brand" href="#home"><span class="brand-mark">r<span>.</span></span><span>reser<span class="brand-light">dine</span></span></a><span>GOOD FOOD BRINGS US TOGETHER.</span><span>© 2026 RESEDINE <b>✳</b></span></footer>
+</div>
+
+<div class="modal-backdrop hidden" id="walkin-modal"><form class="walkin-modal" id="walkin-form"><button class="modal-close" type="button" id="close-modal">×</button><span class="section-kicker">THE HOST STAND</span><h2>Make them<br><em>feel at home.</em></h2><p>Add a walk-in or phone booking to this restaurant's list.</p><label class="field"><span>GUEST NAME</span><input name="name" required placeholder="Guest name"></label><label class="field"><span>MOBILE NUMBER</span><input name="phone" type="tel" placeholder="09XX XXX XXXX" pattern="[0-9+\x28\x29 \x2d]{7,18}" maxlength="25"></label><div class="field-grid"><label class="field"><span>TIME</span><select name="time"><option>6:00 PM</option><option>6:30 PM</option><option selected>7:00 PM</option><option>7:30 PM</option><option>8:00 PM</option><option>8:30 PM</option><option>9:00 PM</option></select></label><label class="field"><span>PARTY SIZE</span><select name="guests"><option>1 guest</option><option selected>2 guests</option><option>3 guests</option><option>4 guests</option><option>5 guests</option><option>6 guests</option></select></label></div><button class="primary-button" type="submit">Add reservation <span>→</span></button></form></div>
+
+@section Scripts { <script src="~/js/reserdine.js" asp-append-version="true"></script> }
